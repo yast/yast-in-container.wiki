@@ -8,3 +8,62 @@ Here is a short documentation describing how to port an YaST module to container
 - Using a virtual machine is recommended, there is a high risk of breaking the system, it might easily happen that part of the configuration will be save into the host system and the other part into the container. That might easily turn your system into inconsistent state.
 - In the virtual machine install install a container run time, both Docker and Podman are currently supported by the `yast-in-container` package. Using Podman is slightly easier as it does not need any setup and does not require a running service.
 - Just run `zypper install podman`  (if you use SLE you have to enable the "Containers" module)
+- For using the latest `yast-in-container` scripts you need Git: `zypper install git-core`
+
+## Sources of the Ported YaST Module
+
+Then you need to somehow get the sources of the ported module into the container. Because the host root directory is available inside the container below `/mnt` then you can just clone the Git repository in the container host system:
+
+```shell
+# in the virtual machine
+git clone git@github.com:yast/yast-yast2.git
+cd yast-yast2
+# edit the files as you need
+```
+
+Alternatively you can use `sshfs` and mount the Git checkout from the virtual machine host. That's actually preferred as you can easily use your favorite IDE or editor and the changes will be automatically propagated to the container inside virtual machine. (In SLE the `sshfs` package is available in the PackageHub module.)
+
+```shell
+sshfs user@host:dir mountpoint
+```
+
+## Starting a Container
+
+Download the `yast-in-container` scripts:
+
+```shell
+git clone https://github.com/yast/yast-in-container.git
+cd yast-in-container/src/scripts
+```
+
+Start the container (`root` access is required):
+
+```shell
+sudo CMD=bash ./yast2_container
+```
+
+This will start an interactive `bash` session in the container instead of running YaST. Then you can install the YaST module from the sources and run it as usually:
+
+```shell
+# in container go the sources
+cd /mnt/...
+# install them
+rake install
+# and run the YaST module
+yast2 <module>
+```
+
+### :warning: Notes
+
+- By default all changes done in the container are lost when the container exits! If you start the container again you have to repeat the `rake install` command. (That is because of the `--rm` container option used at start.)
+- If you need to use different Podman/Docker options just copy and edit the command printed by the script
+
+
+## Porting an YaST module
+
+When YaST is running in a management container the host system is mounted to `/mnt` directory.
+
+Here are some hints for porting an YaST module:
+
+- When initializing the package manager (libzypp) use the `Installation.destdir` target. In normal system it is set to `/`, when running in a container it is set to `/mnt`.
+- When your YaST module needs some additional packages then be careful when using the package manager. It depends whether you need the package in the container (`/`) or in the installed system (`/mnt`). 
