@@ -55,9 +55,8 @@ yast2 <module>
 
 ### :warning: Notes
 
-- By default all changes done in the container are lost when the container exits! If you start the container again you have to repeat the `rake install` command. (That is because of the `--rm` container option used at start.)
+- By default all changes done *inside* the container are lost when the container exits! If you start the container again you have to repeat the `rake install` command. (That is because of the `--rm` container option used at start.)
 - If you need to use different Podman/Docker options just copy and edit the command printed by the script
-
 
 ## Porting an YaST module
 
@@ -66,4 +65,8 @@ When YaST is running in a management container the host system is mounted to `/m
 Here are some hints for porting an YaST module:
 
 - When initializing the package manager (libzypp) use the `Installation.destdir` target. In normal system it is set to `/`, when running in a container it is set to `/mnt`.
-- When your YaST module needs some additional packages then be careful when using the package manager. It depends whether you need the package in the container (`/`) or in the installed system (`/mnt`). 
+- When your YaST module needs some additional packages then be careful when using the package manager. It depends whether you need the package in the container (`/`) or in the installed system (`/mnt`).
+
+## Debugging
+
+- YaST when running in the container logs to the usual `/var/log/YaST2/y2log` place in the host system. So the log is preserved when the container exits.
