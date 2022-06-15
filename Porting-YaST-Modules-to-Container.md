@@ -68,6 +68,7 @@ Here are some hints for porting an YaST module:
 - When initializing the package manager (libzypp) use the `Installation.destdir` target. In normal system it is set to `/`, when running in a container it is set to `/mnt`.
 - When your YaST module needs some additional packages then be careful when using the package manager. It depends whether you need the package in the container (`/`) or in the installed system (`/mnt`). If you need a package in the container it should be preinstalled in the container. In that case edit the respective `Dockerfile`.
 - If you need to distinguish between running in an normal installed system or running in a container then check the `WFM.scr_chrooted?` value. For normal systems it returns `false`, when running in a management container it returns `true`.
+- If the used library does not allow reading files from different root (`/mnt`) then a possible workaround is to copy the file inside the container or create a `/` → `/mnt` symlink. Each container run uses a new fresh instance, even if the file (or symlink) is not removed it will not affect the next run.
 
 ## Debugging
 
